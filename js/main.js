@@ -24,10 +24,12 @@ const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let renderer;
 try{renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});}
 catch(e){$('load').textContent=tr(UI.noWebGL);throw e;}
-const DPR=Math.min(devicePixelRatio||1,1.75);
+const DPR=Math.min(devicePixelRatio||1,1.5);
 renderer.setPixelRatio(DPR);renderer.setSize(innerWidth,innerHeight);
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.9;
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
+let shadowDirty=60; // 前若干帧持续更新阴影，之后只在物体移动时更新
+const markShadow=(n=2)=>{shadowDirty=Math.max(shadowDirty,n);};
 $('app').appendChild(renderer.domElement);
 
 const lrMap=new CSS2DRenderer({element:$('lblMap')});lrMap.setSize(innerWidth,innerHeight);
@@ -62,11 +64,7 @@ scene.add(sun);
 const rim=new THREE.DirectionalLight(0x6fb0ff,.65);rim.position.set(-25,14,-28);scene.add(rim);
 const fill=new THREE.DirectionalLight(0xffffff,.35);fill.position.set(-10,12,30);scene.add(fill);
 
-const rt=new THREE.WebGLRenderTarget(innerWidth,innerHeight,{type:THREE.HalfFloatType,samples:4});
-const composer=new EffectComposer(renderer,rt);composer.setPixelRatio(DPR);composer.setSize(innerWidth,innerHeight);
-const rpass=new RenderPass(scene,camera);composer.addPass(rpass);
-const bloom=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.22,.45,1.35);composer.addPass(bloom);
-composer.addPass(new OutputPass());
+
 
 /* ================= 地面与分区 ================= */
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(400,400),new THREE.MeshStandardMaterial({color:0x0b1019,metalness:.3,roughness:.85}));
@@ -142,7 +140,7 @@ STAGES.forEach(s=>{
     g.position.set(x,.5,0);pg.add(g);x+=w/2;
     if(res.fx)it.fx=res.fx;if(res.zoom)it.zoom=res.zoom;
     // 外部真实模型异步载入后：补登记网格、阴影与高亮材质
-    if(res.ready)res.ready.then(()=>{shadowAll(g);g.traverse(o=>{
+    if(res.ready)res.ready.then(()=>{shadowAll(g);markShadow(3);it.pick=null;g.traverse(o=>{
       if(!(o.isMesh)||o===px||it.meshes.includes(o))return;
       let pi=-1;it.parts.forEach((p,k)=>{let q=o;while(q){if(q===p.o){pi=k;break;}q=q.parent;}});
       o.userData.it=it;o.userData.pi=pi;it.meshes.push(o);
@@ -188,7 +186,7 @@ FLOWS.forEach(([a,b,txt,kind,via,type='g'])=>{
   const tube=new THREE.Mesh(new THREE.TubeGeometry(cv,160,info?.03:.04,8),mat);scene.add(tube);
   const amat=new THREE.MeshBasicMaterial({color:info?0xdfe8f5:A.col,transparent:true,opacity:1});
   const ar=new THREE.Mesh(new THREE.ConeGeometry(.15,.38,16),amat);ar.position.copy(cv.getPointAt(1));ar.quaternion.setFromUnitVectors(V3(0,1,0),cv.getTangentAt(1));scene.add(ar);
-  const items=[];if(!info)for(let i=0;i<3;i++){const m=cargo(kind,A.col);m.traverse(o=>{if(o.isMesh)o.castShadow=true;});scene.add(m);items.push(m);}
+  const items=[];if(!info)for(let i=0;i<3;i++){const m=cargo(kind,A.col);scene.add(m);items.push(m);}
   const el=document.createElement('div');el.className='fl';bind(el,()=>tr(txt));const lo=new CSS2DObject(el);lo.position.copy(cv.getPointAt(via?.8:.5)).add(V3(0,.55,0));scene.add(lo);
   if(info)el.classList.add('info');
   MAPLBL.push({el,kind:'flow',a,b,type});
@@ -362,7 +360,8 @@ let hotKey='',needPick=false,down=null,lastEv=null;
 function setPtr(e){const r=renderer.domElement.getBoundingClientRect();ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);}
 function pick(){
   ray.setFromCamera(ptr,camera);
-  if(lvl===2){const hs=ray.intersectObjects(focus.meshes,false);const h=hs.find(x=>x.object.userData.pi>=0);if(h)return {it:focus,pi:h.object.userData.pi};if(hs.length)return {it:focus,pi:-1};}
+  if(lvl===2){if(!focus.pick)focus.pick=focus.meshes.filter(m=>{const g=m.geometry,n=g.index?g.index.count:g.attributes.position.count;return m.userData.pi>=0||n<60000;});
+    const hs=ray.intersectObjects(focus.pick,false);const h=hs.find(x=>x.object.userData.pi>=0);if(h)return {it:focus,pi:h.object.userData.pi};if(hs.length)return {it:focus,pi:-1};}
   const cand=lvl===1?PROXY.filter(p=>p.userData.it.s===curStage):PROXY;
   const hp=ray.intersectObjects(cand,false);if(hp.length)return {it:hp[0].object.userData.it};
   const hs=ray.intersectObjects(PLATS,false);if(hs.length)return {st:hs[0].object.userData.st};
@@ -447,13 +446,13 @@ function openProc(id){
   PL.on=true;PL.s=s;PL.play=!REDUCED;
   document.body.classList.add('inproc');$('proc').style.setProperty('--c',s.css);
   $('lblMap').hidden=true;$('lblProc').hidden=false;hideTip();
-  rpass.scene=pscene;tw=null;camera.near=.1;camera.far=120;camera.updateProjectionMatrix();
+  tw=null;camera.near=.1;camera.far=120;camera.updateProjectionMatrix();
   const c=procCam(PL.cur.cams[0]);camera.position.copy(c.p);controls.target.copy(c.t);
   PL.go(0);
 }
 function closeProc(){
   PL.on=false;document.body.classList.remove('inproc');$('lblMap').hidden=false;$('lblProc').hidden=true;
-  rpass.scene=scene;camera.near=.6;camera.far=260;camera.updateProjectionMatrix();camera.clearViewOffset();
+  markShadow(3);camera.near=.6;camera.far=260;camera.updateProjectionMatrix();camera.clearViewOffset();
   camera.position.copy(PL.saved.p);controls.target.copy(PL.saved.t);tw=null;lockAround();
   if(focus)showItemPanel(focus);else if(curStage)showStagePanel(curStage);
 }
@@ -473,7 +472,7 @@ function loop(){
     $('pBar').style.width=((PL.i+Math.min(1,PL.k))/n*100)+'%';
     const side=innerWidth>820?Math.min(400,innerWidth*.3):0;
     camera.setViewOffset(innerWidth,innerHeight,-side/2,innerWidth>820?0:innerHeight*.14,innerWidth,innerHeight);
-    composer.render();lrProc.render(pscene,camera);
+    renderer.shadowMap.needsUpdate=true;renderer.render(pscene,camera);lrProc.render(pscene,camera);
     return;
   }
   if(needPick&&!tw){needPick=false;doHover();}
@@ -488,7 +487,7 @@ function loop(){
   fogT.n+=(tn-fogT.n)*Math.min(1,dt*3);fogT.f+=(tf-fogT.f)*Math.min(1,dt*3);scene.fog.near=fogT.n;scene.fog.far=fogT.f;
   for(const it of ITEMS){
     const on=it===hov||it===focus;
-    it.t+=((on?1:0)-it.t)*Math.min(1,dt*4.5);
+    const t0=it.t;it.t+=((on?1:0)-it.t)*Math.min(1,dt*4.5);if(Math.abs(it.t-t0)>.0005)markShadow();
     const k=ease(Math.max(0,Math.min(1,it.t)));
     for(const p of it.parts)p.o.position.set(p.r.x+p.e[0]*k,p.r.y+p.e[1]*k,p.r.z+p.e[2]*k);
     if(it.fx&&Math.abs(k-(it.fk??-1))>.002){it.fk=k;it.fx(k);}
@@ -498,7 +497,17 @@ function loop(){
   flowFocus();
   for(const f of FL)if(f.mat.map)f.mat.map.offset.x=-tm*.9;
   for(const f of FL)f.items.forEach((m,i)=>{const u0=(tm*.05+i/f.items.length)%1;m.position.copy(f.cv.getPointAt(u0));m.position.y+=.12;m.rotation.y=tm*.4+i;});
-  composer.render();lrMap.render(scene,camera);
+  if(shadowDirty>0){renderer.shadowMap.needsUpdate=true;shadowDirty--;}
+  renderer.render(scene,camera);cullLabels();lrMap.render(scene,camera);
+}
+// 隐藏中的标签不再每帧计算位置（等淡出结束后再移出）
+let LBLS=null;
+function cullLabels(){
+  if(!LBLS){LBLS=[];scene.traverse(o=>{if(o.isCSS2DObject)LBLS.push(o);});}
+  const now=performance.now();
+  for(const o of LBLS){const c=o.element.classList;
+    const hid=c.contains('off')||(c.contains('ptl')&&!c.contains('show'));
+    if(hid){if(!o._h)o._h=now;o.visible=now-o._h<350;}else{o._h=0;o.visible=true;}}
 }
 renderer.setAnimationLoop(loop);
 
@@ -508,5 +517,5 @@ try{if(localStorage.getItem('semi-intro'))$('intro').classList.add('hide');}catc
 const h0=presetHome();camera.position.copy(h0.p);controls.target.copy(h0.t);controls.update();lockAround();
 applyLang();syncUI();
 requestAnimationFrame(()=>{const l=$('load');l.style.opacity=0;setTimeout(()=>l.remove(),700);});
-addEventListener('resize',()=>{placeNav();camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);composer.setSize(innerWidth,innerHeight);lrMap.setSize(innerWidth,innerHeight);lrProc.setSize(innerWidth,innerHeight);});
-window.__semi={ITEMS,STAGES,goItem,goStage,goHome,showPart,openProc,closeProc,PL,camera,controls,setLang:i=>{LANG.i=i;applyLang();},get lvl(){return lvl;}};
+addEventListener('resize',()=>{placeNav();camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);lrMap.setSize(innerWidth,innerHeight);lrProc.setSize(innerWidth,innerHeight);});
+window.__semi={renderer,scene,ITEMS,STAGES,goItem,goStage,goHome,showPart,openProc,closeProc,PL,camera,controls,setLang:i=>{LANG.i=i;applyLang();},get lvl(){return lvl;}};
