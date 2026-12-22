@@ -62,10 +62,10 @@ foup(c){
   // Entegris Spectra FOUP：宽 416 × 深 333 × 高 335 mm，槽距 10 mm → 比例 1 单位 ≈ 238 mm
   const K=1.75/416,W=416*K,Dp=333*K,Hh=335*K,y0=.2;
   const shell=new THREE.Group();
-  shell.add(rbox(W,Hh,Dp,.16,MAT.frost(0xd9a95a,.42),0,y0+Hh/2,0));
-  shell.add(rbox(W-.1,Hh-.1,.08,.04,MAT.frost(0xd9a95a,.75),0,y0+Hh/2,Dp/2+.02));
-  [-.48,.48].forEach(x=>shell.add(rbox(.22,.06,.04,.02,MAT.plastic(0x8a9099),x,y0+Hh/2,Dp/2+.084)));
-  [[-.35,.35],[.35,.35],[-.35,1.05],[.35,1.05]].forEach(([x,y])=>{const k=cyl(.035,.035,.02,MAT.dark(0x111317),x,y0+y,Dp/2+.074,12);k.rotation.x=Math.PI/2;shell.add(k);});
+  const sm=MAT.frost(0xd9a95a,.42);sm.side=THREE.FrontSide;const shB=rbox(W,Hh,Dp,.16,sm,0,y0+Hh/2,0);shB.renderOrder=1;shell.add(shB);
+  const dm=MAT.frost(0xd9a95a,.75);dm.side=THREE.FrontSide;const door=rbox(W-.1,Hh-.1,.07,.03,dm,0,y0+Hh/2,Dp/2+.04);door.renderOrder=2;shell.add(door);
+  [-.48,.48].forEach(x=>shell.add(rbox(.22,.06,.04,.02,MAT.plastic(0x8a9099),x,y0+Hh/2,Dp/2+.097)));
+  [[-.35,.35],[.35,.35],[-.35,1.05],[.35,1.05]].forEach(([x,y])=>{const k=cyl(.035,.035,.02,MAT.dark(0x111317),x,y0+y,Dp/2+.087,12);k.rotation.x=Math.PI/2;shell.add(k);});
   shell.add(rbox(.82,.07,.82,.03,MAT.plastic(0x30353d),0,y0+Hh+.12,0),box(.12,.12,.12,MAT.plastic(0x30353d),0,y0+Hh+.04,0));
   shell.add(rbox(W+.04,.08,Dp+.04,.03,MAT.plastic(0x2a2e35),0,y0-.02,0));
   [-1,1].forEach(sg=>{shell.add(rbox(.07,.16,.8,.03,MAT.plastic(0x30353d),sg*(W/2+.03),y0+Hh*.62,0));shell.add(box(.05,.05,.56,MAT.plastic(0x30353d),sg*(W/2+.09),y0+Hh*.72,0));});
@@ -115,7 +115,7 @@ euv(c){
   st.push(box(3.36,1.13,.04,MAT.glass(0xcfe3f2,.28),.6,1.985,1.33),box(.04,1.13,2.62,MAT.glass(0xcfe3f2,.28),2.28,1.985,0),box(3.36,1.13,.04,wht,.6,1.985,-1.33));
   [-1.08,.6,2.28].forEach(x=>[-1.33,1.33].forEach(z=>st.push(box(.09,1.2,.09,wht,x,1.98,z))));
   [[.05,.92],[1.15,.92]].forEach(([x,y])=>st.push(box(.9,.6,.02,gry,x,y,1.37)));
-  [-.3,1.5].forEach(x=>st.push(box(.5,.22,.02,MAT.tex(TEX.vent(),{metalness:.5}),x,.62,1.37)));
+  [-.3,1.5].forEach(x=>st.push(box(.5,.2,.02,MAT.tex(TEX.vent(),{metalness:.5}),x,.49,1.372)));
   st.push(box(3.42,.03,2.74,seam,.6,1.4,0),box(3.4,.06,.02,MAT.paint(0x1b3f9a),.6,2.66,1.37));
   // 顶部检修平台、护栏与线缆桥架
   st.push(box(3.3,.04,2.6,MAT.alu(0x8d969f),.6,2.9,0));

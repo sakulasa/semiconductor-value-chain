@@ -310,5 +310,10 @@ body:has(#panel.open) #gestT{display:none!important}
 </style>
 <style>#byline{position:fixed;right:18px;bottom:22px;font-size:11.5px;color:rgba(235,241,250,.45);pointer-events:none;letter-spacing:.02em}body.inproc #byline{visibility:hidden}@media(max-width:900px){#byline{display:none}}</style>
 <div id="byline">© 2026 Xueshan Peng</div>
+<style>
+/* the page itself never scrolls: off-screen 3D labels must not enlarge it */
+html,body{overflow:hidden!important;overscroll-behavior:none;position:fixed;inset:0;width:100%;height:100%}
+.lbl{overflow:hidden}
+</style>
 </body>
 </html>

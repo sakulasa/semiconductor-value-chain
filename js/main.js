@@ -215,7 +215,7 @@ FLOWS.forEach(([a,b,txt,kind,via,type='g'])=>{
   }else{
     let p0,p1;
     if(A.x===B.x){p0=V3(A.x,.6,A.z+A.D/2+.2);p1=V3(B.x,.6,B.z-B.D/2-.2);}
-    else{const off=({fab:{wafer:-1.2,mat:0,equip:1.2},pkg:{mat:-1,equip:1}}[b]||{})[a]||0;p0=V3(A.x+A.W/2+.2,.6,A.z);p1=V3(B.x-B.W/2-.2,.6,B.z+off);}
+    else{const off=({fab:{wafer:-1.2,mat:0,equip:1.2},pkg:{mat:-1,equip:1}}[b]||{})[a]||0;p0=V3(A.x+A.W/2+.2,.6,A.z);p1=B.col?V3(B.x-B.W/2-1.1,.6,A.z):V3(B.x-B.W/2-.2,.6,B.z+off);}
     const mid=p0.clone().lerp(p1,.5);mid.y=2.6;
     cv=new THREE.CatmullRomCurve3([p0,V3().lerpVectors(p0,mid,.5).setY(2.1),mid,V3().lerpVectors(mid,p1,.5).setY(2.1),p1]);
   }
@@ -229,7 +229,16 @@ FLOWS.forEach(([a,b,txt,kind,via,type='g'])=>{
   const el=document.createElement('div');el.className='fl';bind(el,()=>tr(txt));const lo=new CSS2DObject(el);lo.position.copy(cv.getPointAt(via?.8:.5)).add(V3(0,.55,0));scene.add(lo);
   if(info)el.classList.add('info');
   MAPLBL.push({el,kind:'flow',a,b,type});
-  FL.push({cv,items,a,b,mat,amat,type,tube,ar});
+  // 下游竖排：成品芯片沿左侧“总线”分发到每个终端产品（手机、服务器、汽车）
+  const extra=[];
+  if(B.col&&type==='g'){ar.visible=false;
+    const xb=B.x-B.W/2-1.1,zs=B.col.map(c=>B.z+c);
+    const trunk=new THREE.Mesh(new THREE.TubeGeometry(new THREE.LineCurve3(V3(xb,.6,Math.min(...zs)),V3(xb,.6,Math.max(...zs))),8,.04,8),mat);scene.add(trunk);extra.push(trunk);
+    for(const zc of zs){const L=new THREE.LineCurve3(V3(xb,.6,zc),V3(B.x-B.W/2-.25,.6,zc));
+      const br=new THREE.Mesh(new THREE.TubeGeometry(L,4,.04,8),mat);scene.add(br);extra.push(br);
+      const c=new THREE.Mesh(new THREE.ConeGeometry(.15,.38,16),amat);c.position.copy(L.getPointAt(1));c.quaternion.setFromUnitVectors(V3(0,1,0),L.getTangentAt(1));scene.add(c);extra.push(c);}
+    const j=new THREE.Mesh(new THREE.SphereGeometry(.11,16,12),amat);j.position.set(xb,.6,A.z);scene.add(j);extra.push(j);}
+  FL.push({cv,items,a,b,mat,amat,type,tube,ar,extra});
 });
 // 悬停某环节时：其输入、输出流向高亮，其余淡出
 function flowFocus(){const h=lvl===0?(hovStage?hovStage.id:null):(curStage?curStage.id:null);
@@ -248,7 +257,7 @@ function presetHome(){
   if(camera.aspect<.8){const k=camera.aspect<.55?1.5:1.18;return {p:HOME_P.t.clone().add(HOME_P.p.clone().sub(HOME_P.t).multiplyScalar(k)),t:HOME_P.t.clone()};}
   const k=aspectK();return {p:HOME.t.clone().add(HOME.p.clone().sub(HOME.t).multiplyScalar(k)),t:HOME.t.clone()};}
 function presetStage(s){const k=camera.aspect<.8?1.8:1;const t=V3(s.x,1,s.z),F=Math.max(s.W,s.D*1.12);return {p:t.clone().add(V3(0,4.5+F*.55,6.5+F*.75).multiplyScalar(k)),t};}
-function presetItem(it){const v=V3();it.g.getWorldPosition(v);const bs=it.size||V3(3,2,3);const k=(camera.aspect<.8?1.8:1)*Math.max(.85,Math.max(bs.x,bs.z,bs.y*1.3)/3.1)*(it.zoom||1);return {p:v.clone().add(V3(1*k,3.9*k,6.3*k)),t:v.clone().add(V3(0,1.1,0))};}
+function presetItem(it){const v=V3();it.g.getWorldPosition(v);const bs=it.size||V3(3,2,3);const k=(camera.aspect<.8?1.8:1)*Math.max(.85,Math.max(bs.x,bs.z,bs.y*1.3)/3.1)*(it.zoom||1);const ty=Math.max(1.1,bs.y*.42),kk=k*(bs.y>2.6?1.18:1);return {p:v.clone().add(V3(1*kk,ty+2.8*kk,6.3*kk)),t:v.clone().add(V3(0,ty,0))};}
 // 限定旋转范围：只能在预设角度附近小幅环视
 let tw=null;
 function fly(pr,dur=1100){
