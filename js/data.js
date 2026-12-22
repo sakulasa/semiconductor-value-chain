@@ -30,6 +30,8 @@ export const UI={
   kbHint:['← → 切换步骤 · 空格 暂停','← → change step · Space pause'],
   introH:['理解半导体产业链的三个要点','Three points to frame the value chain'],
   introSub:['悬停预览，单击或滚轮进入环节与单元，Esc 或向下滚轮返回上一层。','Hover to preview; click or scroll up to drill into a stage or unit; press Esc or scroll down to step back.'],
+  introSubT:['轻点进入环节与单元，拖动环视，点顶部路径返回上一层。','Tap to drill into a stage or unit, drag to orbit, and tap the path at the top to step back.'],
+  tTap:['轻点','Tap'],tTapD:['进入','drill in'],tDrag:['拖动','Drag'],tDragD:['环视','orbit'],tBack:['顶部路径','Top path'],tBackD:['返回','back'],
   start:['进入图谱','Enter the map'],
   tipStage:['单击进入该环节','Click to open this stage'],
   tipItem:['{n} 个关键部件 · 单击聚焦','{n} key components · click to focus'],
@@ -37,7 +39,7 @@ export const UI={
   gHover:['悬停','Hover'],gHoverD:['预览','preview'],
   gClick:['单击','Click'],gClickD:['进入','drill in'],
   gWheel:['滚轮','Scroll'],gWheelD:['进入 / 返回','in / back'],
-  gPinch:['双指捏合','Pinch'],gPinchD:['逐级返回','step back'],
+  gPinch:['双指捏合','Pinch'],mload:['正在加载 3D 模型','Loading 3D models'],gPinchD:['逐级返回','step back'],
   gDrag:['三指拖动','3-finger drag'],gDragD:['环视','orbit'],
   lang:['EN','中文'],
   noWebGL:['当前浏览器不支持 WebGL，无法显示三维场景。','This browser does not support WebGL, so the 3D scene cannot be displayed.']

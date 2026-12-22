@@ -65,6 +65,7 @@ body.inproc header,body.inproc #nav,body.inproc #crumbBar,body.inproc #gest,body
 <nav id="nav" aria-label="产业链环节"></nav>
 <button id="credBtn" data-k="credits"></button>
 <div id="crumbBar" hidden></div>
+<div id="gestT" aria-hidden="true"><span><b data-k="tTap"></b><em data-k="tTapD"></em></span><span><b data-k="tDrag"></b><em data-k="tDragD"></em></span><span><b data-k="tBack"></b><em data-k="tBackD"></em></span></div>
 <div id="gest" aria-hidden="true">
   <span><svg viewBox="0 0 24 24"><path d="M9 3.5a1.5 1.5 0 0 1 3 0V11l.6-.2a1.5 1.5 0 0 1 1.9 1l.1.3.6-.2a1.5 1.5 0 0 1 1.9 1l.1.3a1.5 1.5 0 0 1 2 1.3v3.2A5.3 5.3 0 0 1 14 22.5h-1.6a5 5 0 0 1-4-2l-3.7-5a1.6 1.6 0 0 1 2.5-2L9 15V3.5z"/></svg><b data-k="gHover"></b><em data-k="gHoverD" style="font-style:normal"></em></span>
   <span><svg viewBox="0 0 24 24"><path d="M12 2a6 6 0 0 0-6 6v8a6 6 0 0 0 12 0V8a6 6 0 0 0-6-6zm-.8 2.1v4.4H7.6A4.5 4.5 0 0 1 11.2 4.1zm1.6 0a4.5 4.5 0 0 1 3.6 4.4h-3.6V4.1z"/></svg><b data-k="gClick"></b><em data-k="gClickD" style="font-style:normal"></em></span>
@@ -145,7 +146,7 @@ body.inproc #credBtn{visibility:hidden}
 @media(max-width:720px){#intro .row{grid-template-columns:1fr}}
 </style>
 <div id="intro" role="dialog" aria-modal="true" aria-labelledby="introH"><div class="card">
-  <h2 id="introH" data-k="introH"></h2><p class="sub" data-k="introSub"></p>
+  <h2 id="introH" data-k="introH"></h2><p class="sub desk-only" data-k="introSub"></p><p class="sub touch-only" data-k="introSubT"></p>
   <div class="row" id="introRow"></div>
   <button class="go" id="introGo" data-k="start"></button>
 </div></div>
@@ -272,6 +273,41 @@ body.inproc #proc{display:block}
 body.inproc #legend{visibility:hidden}
 </style>
 <div id="legend" aria-hidden="true"><span><svg viewBox="0 0 30 6"><line x1="0" y1="3" x2="30" y2="3" stroke="#3ee6c4" stroke-width="2.4" stroke-linecap="round"/></svg><i data-k="lgGoods" style="font-style:normal"></i></span><span><svg viewBox="0 0 30 6"><line x1="0" y1="3" x2="30" y2="3" stroke="#dfe8f5" stroke-width="2" stroke-dasharray="5 4"/></svg><i data-k="lgInfo" style="font-style:normal"></i></span></div>
+<style>
+/* overview: stage list hidden (names are on the map); shown inside a stage */
+@media(min-width:721px){#nav{transition:opacity .35s,transform .35s}body.lvl0 #nav{opacity:0;transform:translateX(-12px);pointer-events:none}}
+/* model download indicator */
+#mload{position:fixed;right:18px;top:64px;z-index:6;display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;font-size:12px;color:rgba(235,241,250,.75);background:linear-gradient(180deg,rgba(46,41,74,.85),rgba(20,17,38,.9));border:1px solid rgba(255,255,255,.12);opacity:0;transition:opacity .4s;pointer-events:none}
+#mload.on{opacity:1}#mload.done{opacity:0}
+#mload i{width:10px;height:10px;border-radius:50%;border:2px solid rgba(255,255,255,.25);border-top-color:#8fd3ff;animation:spin 1s linear infinite}
+#mload b{font-weight:600;color:#fff;min-width:28px}
+@keyframes spin{to{transform:rotate(360deg)}}
+body.inproc #mload{display:none}
+</style>
+<div id="mload" aria-live="polite"><i></i><span data-k="mload"></span><b></b></div>
+<style>
+/* touch devices: touch gestures instead of mouse hints */
+.touch-only{display:none}
+#gestT{display:none}
+@media (hover:none) and (pointer:coarse){
+  .desk-only{display:none}.touch-only{display:block}
+  #gest{display:none!important}
+  #gestT{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);display:flex;gap:14px;padding:7px 14px;border-radius:14px;font-size:12px;white-space:nowrap;color:rgba(235,241,250,.7);background:linear-gradient(180deg,rgba(46,41,74,.85),rgba(20,17,38,.9));border:1px solid rgba(255,255,255,.12);z-index:4}
+  #gestT b{color:#fff;font-weight:600;margin-right:5px}#gestT em{font-style:normal}
+  body.inproc #gestT{display:none}
+}
+@media(max-width:720px){
+  /* legend moves to a slim row under the title so it no longer covers the stage strip */
+  #legend{left:12px;right:auto;bottom:auto;top:46px;flex-direction:row;gap:12px;padding:5px 10px;font-size:11px}
+  #legend svg{width:22px}
+  #mload{top:86px;right:12px}
+  .zl{font-size:15px}
+  body.lvl0 .pl small{display:none}
+  body.lvl0 #nav{display:none}
+  body:not(.lvl0) #legend{display:none}
+}
+body:has(#panel.open) #gestT{display:none!important}
+</style>
 <style>#byline{position:fixed;right:18px;bottom:22px;font-size:11.5px;color:rgba(235,241,250,.45);pointer-events:none;letter-spacing:.02em}body.inproc #byline{visibility:hidden}@media(max-width:900px){#byline{display:none}}</style>
 <div id="byline">© 2026 Xueshan Peng</div>
 </body>

@@ -10,6 +10,7 @@ import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
 import {ZONES,STAGES,TOUR,FLOWS,UI,INSIGHTS,CREDITS} from './data.js';
 import {MAT,TEX,PERF,box,rbox,cyl,grp,LANG,tr,bind,relabel} from './kit.js';
 import {BUILD} from './models.js';
+import {GLBPROG} from './models.js';
 import {PROCS} from './process.js';
 
 const S=Object.fromEntries(STAGES.map(s=>[s.id,s]));
@@ -154,43 +155,53 @@ function cargo(kind,col){
 }
 const FL=[];
 
-/* ================= 上中下游底座：贴合各环节的实体平台 ================= */
-// 圆角多边形（逐角圆弧过渡）
+/* ================= 上中下游底座：一整块连续平台，按区域分段 ================= */
+// 圆角多边形：r[k] 为第 k 个角的圆角半径（0 = 直角，用于区域之间的拼接边）
 function roundPoly(pts,r){const sh=new THREE.Shape(),n=pts.length;
-  for(let k=0;k<n;k++){const p=pts[k],a=pts[(k+n-1)%n],b=pts[(k+1)%n];
+  for(let k=0;k<n;k++){const p=pts[k],a=pts[(k+n-1)%n],b=pts[(k+1)%n],rk=r[k]||0;
+    if(!rk){if(k===0)sh.moveTo(p.x,p.y);else sh.lineTo(p.x,p.y);continue;}
     const da=new THREE.Vector2(a.x-p.x,a.y-p.y).normalize(),db=new THREE.Vector2(b.x-p.x,b.y-p.y).normalize();
-    const p1=new THREE.Vector2(p.x+da.x*r,p.y+da.y*r),p2=new THREE.Vector2(p.x+db.x*r,p.y+db.y*r);
+    const p1=new THREE.Vector2(p.x+da.x*rk,p.y+da.y*rk),p2=new THREE.Vector2(p.x+db.x*rk,p.y+db.y*rk);
     if(k===0)sh.moveTo(p1.x,p1.y);else sh.lineTo(p1.x,p1.y);sh.quadraticCurveTo(p.x,p.y,p2.x,p2.y);}
   sh.closePath();return sh;}
-// 环节平台的平面范围（x、z）
 const box2=(s,m)=>({x0:s.x-s.W/2-m,x1:s.x+s.W/2+m,z0:s.z-s.D/2-m,z1:s.z+s.D/2+m});
 const uni=(a,b)=>({x0:Math.min(a.x0,b.x0),x1:Math.max(a.x1,b.x1),z0:Math.min(a.z0,b.z0),z1:Math.max(a.z1,b.z1)});
-const SG=id=>STAGES.find(s=>s.id===id),M=1.3;
+const SG=id=>STAGES.find(s=>s.id===id),M=1.3,RC=1.6;
 const ZSHAPE={};
-{ // 上游：四个环节的一列
-  const r=['eda','wafer','mat','equip'].map(id=>box2(SG(id),M)).reduce(uni);
-  ZSHAPE.up={pts:[[r.x0,r.z0],[r.x1,r.z0],[r.x1,r.z1],[r.x0,r.z1]],lab:[(r.x0+r.x1)/2,r.z0]};
-  // 中游：L 形——芯片设计在竖条上，制造与封测在横条上
-  const d=box2(SG('design'),M),row=uni(box2(SG('fab'),M),box2(SG('pkg'),M));
-  ZSHAPE.mid={pts:[[d.x0,d.z0],[d.x1,d.z0],[d.x1,row.z0],[row.x1,row.z0],[row.x1,row.z1],[row.x0,row.z1],[row.x0,row.z0],[d.x0,row.z0]],lab:[(row.x0*.25+row.x1*.75),row.z0]};
-  // 下游：紧贴终端应用
-  const e=box2(SG('end'),M);
-  ZSHAPE.down={pts:[[e.x0,e.z0],[e.x1,e.z0],[e.x1,e.z1],[e.x0,e.z1]],lab:[(e.x0+e.x1)/2,e.z0]};
+{ const U=['eda','wafer','mat','equip'].map(id=>box2(SG(id),M)).reduce(uni);
+  const D=box2(SG('design'),M),F=box2(SG('fab'),M),P=box2(SG('pkg'),M),E=box2(SG('end'),M);
+  const top=Math.min(U.z0,D.z0),bot=U.z1;              // 左侧整块的上下沿
+  const b1=(U.x1+F.x0)/2;                              // 上游 | 中游 分界
+  const b2=(P.x1+E.x0)/2;                              // 中游 | 下游 分界
+  const L=Math.max(D.x1,F.x1);                         // 中游左块右沿
+  const rz0=Math.min(F.z0,P.z0,E.z0),rz1=Math.max(F.z1,P.z1,E.z1); // 右侧横臂
+  ZSHAPE.up  ={pts:[[U.x0,top],[b1,top],[b1,bot],[U.x0,bot]],r:[RC,0,0,RC],lab:[(U.x0+b1)/2,top]};
+  ZSHAPE.mid ={pts:[[b1,top],[L,top],[L,rz0],[b2,rz0],[b2,rz1],[L,rz1],[L,bot],[b1,bot]],r:[0,RC,RC*.7,0,0,RC*.7,RC,0],lab:[(L+b2)/2,rz0]};
+  ZSHAPE.down={pts:[[b2,rz0],[E.x1,rz0],[E.x1,rz1],[b2,rz1]],r:[0,RC,RC,0],lab:[(b2+E.x1)/2,rz0]};
+  ZSHAPE.div=[[[b1,top],[b1,bot]],[[b2,rz0],[b2,rz1]]];
 }
-for(const [k,Z] of Object.entries(ZSHAPE)){
-  const z=ZONES[k],TH=.22;
-  // Shape 在 x/y 平面绘制，再旋转到地面：shape.y = -世界 z
-  const sh=roundPoly(Z.pts.map(([x,zz])=>new THREE.Vector2(x,-zz)),.9);
-  const geo=new THREE.ExtrudeGeometry(sh,{depth:TH,bevelEnabled:true,bevelThickness:.04,bevelSize:.06,bevelSegments:2,curveSegments:10});
-  const top=new THREE.MeshStandardMaterial({color:new THREE.Color(0x100e20).lerp(new THREE.Color(z.c),.045),metalness:.25,roughness:.78});
-  const side=new THREE.MeshStandardMaterial({color:new THREE.Color(0x1a1733).lerp(new THREE.Color(z.c),.25),emissive:z.c,emissiveIntensity:.3,metalness:.5,roughness:.45});
-  const slab=new THREE.Mesh(geo,[top,side]);slab.rotation.x=-Math.PI/2;slab.position.y=-.012-TH-.04;slab.receiveShadow=true;scene.add(slab);
-  // 顶面轮廓线：区域颜色的细描边
-  const outline=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(sh.getPoints(10).map(v=>V3(v.x,-.005,-v.y))),new THREE.LineBasicMaterial({color:z.c,transparent:true,opacity:.55}));
-  scene.add(outline);
+const TH=.26,SLAB_Y=-.012-TH-.04;
+const ZLBL=[];function placeZoneLabels(){const pt=camera.aspect<.8;for(const z of ZLBL){const [x,zz]=pt?z.port:z.land;z.lo.position.set(x,.1,zz);}}
+const topMat=new THREE.MeshStandardMaterial({color:0x100e1f,metalness:.25,roughness:.8});
+for(const k of ['up','mid','down']){
+  const Z=ZSHAPE[k],z=ZONES[k];
+  const sh=roundPoly(Z.pts.map(([x,zz])=>new THREE.Vector2(x,-zz)),Z.r);
+  const geo=new THREE.ExtrudeGeometry(sh,{depth:TH,bevelEnabled:false,curveSegments:12});
+  const side=new THREE.MeshStandardMaterial({color:new THREE.Color(0x16132b).lerp(new THREE.Color(z.c),.22),emissive:z.c,emissiveIntensity:.28,metalness:.5,roughness:.45});
+  const slab=new THREE.Mesh(geo,[topMat,side]);slab.rotation.x=-Math.PI/2;slab.position.y=SLAB_Y;slab.receiveShadow=true;scene.add(slab);
+  // 区域色的柔和地面晕染：贴着顶面，只在边缘附近略亮
+  const tint=new THREE.Mesh(new THREE.ShapeGeometry(sh,12),new THREE.MeshBasicMaterial({color:z.c,transparent:true,opacity:.06,depthWrite:false}));
+  tint.rotation.x=-Math.PI/2;tint.position.y=-.006;scene.add(tint);
+  // 区域描边：沿顶面一圈细亮线（向内收 0.18，相邻区域之间形成一道细缝）
+  const ip=sh.getPoints(12);const c0=ip.reduce((a,v)=>a.add(v),new THREE.Vector2()).divideScalar(ip.length);
+  const inset=ip.map(v=>{const d=v.clone().sub(c0);const L=d.length();return d.multiplyScalar(Math.max(0,L-.18)/L).add(c0);});
+  const ol=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(inset.map(v=>V3(v.x,-.003,-v.y))),new THREE.LineBasicMaterial({color:z.c,transparent:true,opacity:.5}));scene.add(ol);
   const el=document.createElement('div');el.className='zl';el.style.setProperty('--zc',z.css);bind(el,()=>`${tr(z.n)}<small>${tr(z.sub)}</small>`);
-  const lo=new CSS2DObject(el);lo.position.set(Z.lab[0],.1,Z.lab[1]-(k==='mid'?1.6:2.6));scene.add(lo);MAPLBL.push({el,kind:'zone'});
+  const lo=new CSS2DObject(el);scene.add(lo);MAPLBL.push({el,kind:'zone'});
+  // 横屏：标题在平台后沿；竖屏（手机，链条自上而下）：上游标题移到平台顶端
+  ZLBL.push({lo,land:[Z.lab[0],Z.lab[1]-(k==='up'?2.6:1.5)],port:k==='up'?[Z.pts[0][0]-2.2,(Z.pts[0][1]+Z.pts[2][1])/2]:[Z.lab[0],Z.lab[1]-1.5]});
 }
+
 // 箭头起止点：取环节平台朝向目标一侧的边缘
 function edgePt(St,tx,tz,m=.25){const dx=tx-St.x,dz=tz-St.z,hw=St.W/2+m,hd=St.D/2+m;
   const k=Math.abs(dx)/hw>Math.abs(dz)/hd?hw/Math.abs(dx):hd/Math.abs(dz);return V3(St.x+dx*k,.6,St.z+dz*k);}
@@ -234,7 +245,11 @@ function flowFocus(){const h=lvl===0?(hovStage?hovStage.id:null):(curStage?curSt
 let lvl=0,curStage=null,focus=null,hov=null,hovStage=null,hovPart=-1;
 const HOME={p:V3(2,38,46),t:V3(1,0,-2.5)};
 function aspectK(){return camera.aspect<.8?2.9:camera.aspect<1.3?1.4:1;}
-function presetHome(){const k=aspectK();return {p:HOME.t.clone().add(HOME.p.clone().sub(HOME.t).multiplyScalar(k)),t:HOME.t.clone()};}
+// 竖屏（手机）：从侧面俯看，让产业链自上而下排列——上游在上、下游在下，充满屏幕
+const HOME_P={p:V3(50,64,-2.5),t:V3(1.5,0,-2.5)};
+function presetHome(){
+  if(camera.aspect<.8){const k=camera.aspect<.55?1.32:1.08;return {p:HOME_P.t.clone().add(HOME_P.p.clone().sub(HOME_P.t).multiplyScalar(k)),t:HOME_P.t.clone()};}
+  const k=aspectK();return {p:HOME.t.clone().add(HOME.p.clone().sub(HOME.t).multiplyScalar(k)),t:HOME.t.clone()};}
 function presetStage(s){const k=camera.aspect<.8?1.8:1;const t=V3(s.x,1,s.z);return {p:t.clone().add(V3(0,4.5+s.W*.55,6.5+s.W*.75).multiplyScalar(k)),t};}
 function presetItem(it){const v=V3();it.g.getWorldPosition(v);const bs=it.size||V3(3,2,3);const k=(camera.aspect<.8?1.8:1)*Math.max(.85,Math.max(bs.x,bs.z,bs.y*1.3)/3.1)*(it.zoom||1);return {p:v.clone().add(V3(1*k,3.9*k,6.3*k)),t:v.clone().add(V3(0,1.1,0))};}
 // 限定旋转范围：只能在预设角度附近小幅环视
@@ -276,6 +291,7 @@ function syncUI(){
   flowFocus();
   renderCrumb();
   nav.querySelectorAll('button').forEach(b=>b.classList.toggle('on',!!curStage&&b.dataset.s===curStage.id));
+  document.body.classList.toggle('lvl0',lvl===0);
   $('gest').dataset.l=lvl;
 }
 function renderCrumb(){
@@ -540,13 +556,19 @@ function cullLabels(){
     const hid=c.contains('off')||(c.contains('ptl')&&!c.contains('show'));
     if(hid){if(!o._h)o._h=now;o.visible=now-o._h<350;}else{o._h=0;o.visible=true;}}
 }
+// 真实三维模型（手机、汽车）的下载进度
+const loadPill=$('mload');let loadDone=false;
+setInterval(()=>{if(loadDone)return;const v=Object.values(GLBPROG);if(!v.length)return;
+  const tot=v.reduce((a,x)=>a+(x.total||0),0),got=v.reduce((a,x)=>a+x.loaded,0),done=v.every(x=>x.done);
+  if(done){loadDone=true;loadPill.classList.add('done');return;}
+  loadPill.classList.add('on');loadPill.querySelector('b').textContent=tot?Math.min(99,Math.round(got/tot*100))+'%':'';},250);
 renderer.setAnimationLoop(loop);
 
 /* ================= 启动 ================= */
 // 开场卡片每次打开都显示，点击“进入图谱”后淡出
 $('introGo').onclick=()=>{$('intro').classList.add('hide');};
-const h0=presetHome();camera.position.copy(h0.p);controls.target.copy(h0.t);controls.update();lockAround();
+placeZoneLabels();const h0=presetHome();camera.position.copy(h0.p);controls.target.copy(h0.t);controls.update();lockAround();
 applyLang();syncUI();
 requestAnimationFrame(()=>{const l=$('load');l.style.opacity=0;setTimeout(()=>l.remove(),700);});
-addEventListener('resize',()=>{placeNav();camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);lrMap.setSize(innerWidth,innerHeight);lrProc.setSize(innerWidth,innerHeight);});
-window.__semi={renderer,scene,ITEMS,STAGES,goItem,goStage,goHome,showPart,openProc,closeProc,PL,camera,controls,setLang:i=>{LANG.i=i;applyLang();},get lvl(){return lvl;}};
+addEventListener('resize',()=>{placeZoneLabels();placeNav();camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);lrMap.setSize(innerWidth,innerHeight);lrProc.setSize(innerWidth,innerHeight);});
+window.__semi={THREE,renderer,scene,ITEMS,STAGES,goItem,goStage,goHome,showPart,openProc,closeProc,PL,camera,controls,setLang:i=>{LANG.i=i;applyLang();},get lvl(){return lvl;}};

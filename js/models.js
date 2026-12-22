@@ -7,7 +7,9 @@ import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 // 外部真实模型（作为页面资源存储）
 export const ASSET={iphone:'models/smartphone.glb',tesla:'models/ev.glb'};
 const GL=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),_glb={};
-export function loadGLB(u){return _glb[u]||(_glb[u]=GL.loadAsync(u));}
+export const GLBPROG={};
+export function loadGLB(u){if(_glb[u])return _glb[u];GLBPROG[u]={loaded:0,total:0,done:false};
+  return _glb[u]=GL.loadAsync(u,e=>{GLBPROG[u].loaded=e.loaded;if(e.total)GLBPROG[u].total=e.total;}).then(g=>{GLBPROG[u].done=true;return g;},err=>{GLBPROG[u].done=true;throw err;});}
 
 const H=Math.PI/2;
 
