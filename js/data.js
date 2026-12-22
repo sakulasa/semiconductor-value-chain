@@ -38,7 +38,7 @@ export const UI={
   gClick:['单击','Click'],gClickD:['进入','drill in'],
   gWheel:['滚轮','Scroll'],gWheelD:['进入 / 返回','in / back'],
   gPinch:['双指捏合','Pinch'],gPinchD:['逐级返回','step back'],
-  gDrag:['拖动','Drag'],gDragD:['环视','orbit'],
+  gDrag:['三指拖动','3-finger drag'],gDragD:['环视','orbit'],
   lang:['EN','中文'],
   noWebGL:['当前浏览器不支持 WebGL，无法显示三维场景。','This browser does not support WebGL, so the 3D scene cannot be displayed.']
 };

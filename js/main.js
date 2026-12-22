@@ -72,16 +72,7 @@ const fill=new THREE.DirectionalLight(0xffffff,.35);fill.position.set(-10,12,30)
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(400,400),new THREE.MeshStandardMaterial({color:0x14112a,metalness:.3,roughness:.85}));
 ground.rotation.x=-Math.PI/2;ground.position.y=-.08;ground.receiveShadow=true;scene.add(ground);
 const grid=new THREE.GridHelper(160,80,0x342c5c,0x201b3e);grid.position.y=-.04;scene.add(grid);
-const BANDS={up:[-27.8,-14.2],mid:[-11.4,14.6],down:[17,31.6]};
 const MAPLBL=[];// {el,kind,...}
-for(const [k,[a,b]] of Object.entries(BANDS)){
-  const z=ZONES[k],w=b-a,d=33;
-  const p=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshBasicMaterial({color:z.c,transparent:true,opacity:.04,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1}));
-  p.rotation.x=-Math.PI/2;p.position.set((a+b)/2,.01,-2.5);scene.add(p);
-  const ed=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(w,d)),new THREE.LineBasicMaterial({color:z.c,transparent:true,opacity:.3}));ed.rotation.x=-Math.PI/2;ed.position.set((a+b)/2,.03,-2.5);scene.add(ed);
-  const el=document.createElement('div');el.className='zl';el.style.setProperty('--zc',z.css);bind(el,()=>`${tr(z.n)}<small>${tr(z.sub)}</small>`);
-  const lo=new CSS2DObject(el);lo.position.set((a+b)/2,.1,-20.5);scene.add(lo);MAPLBL.push({el,kind:'zone'});
-}
 
 /* ================= 平台与模型 ================= */
 const ITEMS=[],PROXY=[],PLATS=[];
@@ -162,6 +153,44 @@ function cargo(kind,col){
   return grp(0,0,0,rbox(.34,.06,.34,.02,MAT.dark(0x3a4250),0,0,0),box(.24,.01,.24,MAT.glow(col),0,.035,0));
 }
 const FL=[];
+
+/* ================= 上中下游底座：贴合各环节的实体平台 ================= */
+// 圆角多边形（逐角圆弧过渡）
+function roundPoly(pts,r){const sh=new THREE.Shape(),n=pts.length;
+  for(let k=0;k<n;k++){const p=pts[k],a=pts[(k+n-1)%n],b=pts[(k+1)%n];
+    const da=new THREE.Vector2(a.x-p.x,a.y-p.y).normalize(),db=new THREE.Vector2(b.x-p.x,b.y-p.y).normalize();
+    const p1=new THREE.Vector2(p.x+da.x*r,p.y+da.y*r),p2=new THREE.Vector2(p.x+db.x*r,p.y+db.y*r);
+    if(k===0)sh.moveTo(p1.x,p1.y);else sh.lineTo(p1.x,p1.y);sh.quadraticCurveTo(p.x,p.y,p2.x,p2.y);}
+  sh.closePath();return sh;}
+// 环节平台的平面范围（x、z）
+const box2=(s,m)=>({x0:s.x-s.W/2-m,x1:s.x+s.W/2+m,z0:s.z-s.D/2-m,z1:s.z+s.D/2+m});
+const uni=(a,b)=>({x0:Math.min(a.x0,b.x0),x1:Math.max(a.x1,b.x1),z0:Math.min(a.z0,b.z0),z1:Math.max(a.z1,b.z1)});
+const SG=id=>STAGES.find(s=>s.id===id),M=1.3;
+const ZSHAPE={};
+{ // 上游：四个环节的一列
+  const r=['eda','wafer','mat','equip'].map(id=>box2(SG(id),M)).reduce(uni);
+  ZSHAPE.up={pts:[[r.x0,r.z0],[r.x1,r.z0],[r.x1,r.z1],[r.x0,r.z1]],lab:[(r.x0+r.x1)/2,r.z0]};
+  // 中游：L 形——芯片设计在竖条上，制造与封测在横条上
+  const d=box2(SG('design'),M),row=uni(box2(SG('fab'),M),box2(SG('pkg'),M));
+  ZSHAPE.mid={pts:[[d.x0,d.z0],[d.x1,d.z0],[d.x1,row.z0],[row.x1,row.z0],[row.x1,row.z1],[row.x0,row.z1],[row.x0,row.z0],[d.x0,row.z0]],lab:[(row.x0*.25+row.x1*.75),row.z0]};
+  // 下游：紧贴终端应用
+  const e=box2(SG('end'),M);
+  ZSHAPE.down={pts:[[e.x0,e.z0],[e.x1,e.z0],[e.x1,e.z1],[e.x0,e.z1]],lab:[(e.x0+e.x1)/2,e.z0]};
+}
+for(const [k,Z] of Object.entries(ZSHAPE)){
+  const z=ZONES[k],TH=.22;
+  // Shape 在 x/y 平面绘制，再旋转到地面：shape.y = -世界 z
+  const sh=roundPoly(Z.pts.map(([x,zz])=>new THREE.Vector2(x,-zz)),.9);
+  const geo=new THREE.ExtrudeGeometry(sh,{depth:TH,bevelEnabled:true,bevelThickness:.04,bevelSize:.06,bevelSegments:2,curveSegments:10});
+  const top=new THREE.MeshStandardMaterial({color:new THREE.Color(0x100e20).lerp(new THREE.Color(z.c),.045),metalness:.25,roughness:.78});
+  const side=new THREE.MeshStandardMaterial({color:new THREE.Color(0x1a1733).lerp(new THREE.Color(z.c),.25),emissive:z.c,emissiveIntensity:.3,metalness:.5,roughness:.45});
+  const slab=new THREE.Mesh(geo,[top,side]);slab.rotation.x=-Math.PI/2;slab.position.y=-.012-TH-.04;slab.receiveShadow=true;scene.add(slab);
+  // 顶面轮廓线：区域颜色的细描边
+  const outline=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(sh.getPoints(10).map(v=>V3(v.x,-.005,-v.y))),new THREE.LineBasicMaterial({color:z.c,transparent:true,opacity:.55}));
+  scene.add(outline);
+  const el=document.createElement('div');el.className='zl';el.style.setProperty('--zc',z.css);bind(el,()=>`${tr(z.n)}<small>${tr(z.sub)}</small>`);
+  const lo=new CSS2DObject(el);lo.position.set(Z.lab[0],.1,Z.lab[1]-(k==='mid'?1.6:2.6));scene.add(lo);MAPLBL.push({el,kind:'zone'});
+}
 // 箭头起止点：取环节平台朝向目标一侧的边缘
 function edgePt(St,tx,tz,m=.25){const dx=tx-St.x,dz=tz-St.z,hw=St.W/2+m,hd=St.D/2+m;
   const k=Math.abs(dx)/hw>Math.abs(dz)/hd?hw/Math.abs(dx):hd/Math.abs(dz);return V3(St.x+dx*k,.6,St.z+dz*k);}
