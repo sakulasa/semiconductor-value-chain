@@ -84,7 +84,7 @@ export const STAGES=[
     {n:['基础 IP','Foundation IP'],d:['标准单元库、SRAM 编译器等底层模块，通常与特定晶圆厂的特定工艺绑定。','Standard-cell libraries and SRAM compilers, the lowest-level blocks, usually tied to one fab’s process.'],mk:['Synopsys、Arm、晶圆厂自有','Synopsys, Arm, foundries in-house']}]}
  ]},
 {id:'design',zone:'mid',n:['芯片设计','Chip design'],x:-5,z:-13.6,
- io:{in:[[['EDA 工具与 IP 授权','EDA tools and IP licences'],'eda'],[['终端厂商的产品规格','Product specs from device makers'],'end','fb']],out:[[['GDSII 版图（流片）；晶圆厂据此制作掩膜','GDSII layout (tape-out); the fab writes masks from it'],'fab']]},
+ io:{in:[[['EDA 工具与 IP 授权','EDA tools and IP licences'],'eda']],out:[[['GDSII 版图（流片）；晶圆厂据此制作掩膜','GDSII layout (tape-out); the fab writes masks from it'],'fab']]},
  tierS:{m:['单颗 SoC：在一块裸片上集成 CPU、GPU、NPU 与接口。','Single-die SoC: CPU, GPU, NPU and I/O on one die.'],e:['单颗裸片已达光罩极限，改为多颗芯粒拼接，如 NVIDIA Rubin 的两颗计算裸片。','Dies have hit the reticle limit, so designs join several chiplets, e.g. NVIDIA Rubin’s two compute dies.']},
  s:['定义芯片的架构与功能。设计企业仅输出版图，不自建产线。','Defines a chip’s architecture and function. Design firms deliver layouts, not factories.'],
  kpi:['品类分化，NVIDIA 领跑 AI 加速器','Segmented by product; NVIDIA leads AI accelerators'],
@@ -291,7 +291,7 @@ export const STAGES=[
     {n:['封装基板','Package substrate'],d:['承载整个模组，并连接至加速卡电路板。','Carries the module and connects it to the accelerator board.'],mk:['Ibiden、欣兴','Ibiden, Unimicron']}]}
  ]},
 {id:'end',zone:'down',n:['终端应用','End products'],x:8.4,z:-2.5,
- io:{in:[[['成品芯片','Finished chips'],'pkg'],[['屏幕、电池等其他零部件','Displays, batteries and other parts'],null]],out:[[['手机、服务器、汽车等产品','Phones, servers, cars and more'],null],[['产品规格与需求','Product specs and demand'],'design','fb']]},
+ io:{in:[[['成品芯片','Finished chips'],'pkg'],[['屏幕、电池等其他零部件','Displays, batteries and other parts'],null]],out:[[['手机、服务器、汽车等产品','Phones, servers, cars and more'],null]]},
  tierS:{m:['手机、PC、汽车、工业等出货量大的终端。','High-volume devices: phones, PCs, cars, industrial.'],e:['AI 数据中心：单机柜集成数十颗 GPU（如 Vera Rubin NVL72 的 72 颗），是增长最快的需求来源。','AI data centres: dozens of GPUs per rack (72 in Vera Rubin NVL72), the fastest-growing demand.']},
  s:['需求源头：芯片最终进入手机、服务器与汽车。','Source of demand: chips end up in phones, servers and cars.'],
  kpi:['2025 年全球销售约 7917 亿美元','Global chip sales about US$792bn in 2025'],
@@ -343,8 +343,7 @@ export const FLOWS=[
  ['equip','pkg',['切割 · 键合 · 测试设备','Dicing · bonding · test tools'],'crate'],
  ['fab','pkg',['加工完成的晶圆（含 HBM 等存储）','Processed wafers (incl. HBM memory)'],'foup'],
  ['pkg','end',['成品芯片','Finished chips'],'chip'],
- ['fab','eda',['工艺设计套件（PDK）','Process design kit (PDK)'],null,[[-12.6,-7.5]],'fb'],
- ['end','design',['产品规格与需求','Product specs and demand'],null,[[6.4,-17.6],[2.8,-16.9]],'fb']
+ ['fab','eda',['工艺设计套件（PDK）','Process design kit (PDK)'],null,[[-12.6,-7.5]],'fb']
 ];
 
 // 来源与致谢：模型尺寸、素材与开源库

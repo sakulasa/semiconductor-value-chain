@@ -100,7 +100,7 @@ STAGES.forEach(s=>{
   el.addEventListener('click',()=>goStage(s));
   el.addEventListener('pointerenter',e=>{if(lvl===0){hovStage=s;showTip(e,{stage:s});syncUI();}});
   el.addEventListener('pointerleave',()=>{if(lvl===0){hovStage=null;hideTip();syncUI();}});
-  const lo=new CSS2DObject(el);lo.position.set(0,.4,D/2+.8);pg.add(lo);s.pill=el;MAPLBL.push({el,kind:'stage',s});
+  if(!COL){const lo=new CSS2DObject(el);lo.position.set(0,.4,D/2+.8);pg.add(lo);s.pill=el;MAPLBL.push({el,kind:'stage',s});}
   let x=-W/2+.45;
   s.items.forEach((d,i)=>{
     const w=COL?W-.9:(d.w||3.4);if(!COL)x+=w/2;
@@ -137,6 +137,12 @@ STAGES.forEach(s=>{
       if(pi>=0){[].concat(o.material).forEach(m=>{if(m.emissive){if(!m.userData.e0){m.userData.e0=m.emissive.clone();m.userData.i0=m.emissiveIntensity;}it.parts[pi].mats.push(m);}});}
     });
     if(COL)g.position.set(0,.5,COL[i]);else g.position.set(x,.5,0);pg.add(g);if(!COL)x+=w/2;
+    if(COL){const te=document.createElement('div');te.className='pl';te.style.setProperty('--zc',z.css);
+      bind(te,()=>`${tr(d.n)}<small>${t2(d.n)}</small>`);
+      te.addEventListener('click',()=>goItem(it));
+      te.addEventListener('pointerenter',e=>{if(lvl===0){hovStage=s;showTip(e,{stage:s});syncUI();}});
+      te.addEventListener('pointerleave',()=>{if(lvl===0){hovStage=null;hideTip();syncUI();}});
+      const to=new CSS2DObject(te);to.position.set(0,.4,COL[i]+TD/2+.8);pg.add(to);if(!s.pill)s.pill=te;MAPLBL.push({el:te,kind:'etag',s});}
     if(res.fx)it.fx=res.fx;if(res.zoom)it.zoom=res.zoom;
     // 外部真实模型异步载入后：补登记网格、阴影与高亮材质
     if(res.ready)res.ready.then(()=>{shadowAll(g);markShadow(3);it.pick=null;g.traverse(o=>{
@@ -292,6 +298,7 @@ function syncUI(){
       if(m.type==='fb')m.el.classList.add('fb');
       if(on){const out=m.a===hovStage.id;m.el.dataset.dir=out?'out':'in';m.el.dataset.pre=u(out?'flowOut':'flowIn');}}
     else if(m.kind==='item')on=lvl===1&&m.it.s===curStage;
+    else if(m.kind==='etag')on=lvl===0;
     m.el.classList.toggle('off',!on);
   });
   flowFocus();
