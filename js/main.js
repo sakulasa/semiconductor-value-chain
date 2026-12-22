@@ -514,8 +514,8 @@ function cullLabels(){
 renderer.setAnimationLoop(loop);
 
 /* ================= 启动 ================= */
-$('introGo').onclick=()=>{$('intro').classList.add('hide');try{localStorage.setItem('semi-intro','1')}catch(e){}};
-try{if(localStorage.getItem('semi-intro'))$('intro').classList.add('hide');}catch(e){}
+// 开场卡片每次打开都显示，点击“进入图谱”后淡出
+$('introGo').onclick=()=>{$('intro').classList.add('hide');};
 const h0=presetHome();camera.position.copy(h0.p);controls.target.copy(h0.t);controls.update();lockAround();
 applyLang();syncUI();
 requestAnimationFrame(()=>{const l=$('load');l.style.opacity=0;setTimeout(()=>l.remove(),700);});
