@@ -83,7 +83,7 @@ export const STAGES=[
     {n:['接口 IP','Interface IP'],d:['负责芯片对外数据传输的模块，如 PCIe、DDR / HBM 内存接口、USB、SerDes 高速串口。','Blocks for off-chip communication: PCIe, DDR/HBM memory interfaces, USB, SerDes.'],mk:['Synopsys、Cadence、Alphawave','Synopsys, Cadence, Alphawave']},
     {n:['基础 IP','Foundation IP'],d:['标准单元库、SRAM 编译器等底层模块，通常与特定晶圆厂的特定工艺绑定。','Standard-cell libraries and SRAM compilers, the lowest-level blocks, usually tied to one fab’s process.'],mk:['Synopsys、Arm、晶圆厂自有','Synopsys, Arm, foundries in-house']}]}
  ]},
-{id:'design',zone:'mid',n:['芯片设计','Chip design'],x:-5,z:-14,
+{id:'design',zone:'mid',n:['芯片设计','Chip design'],x:-5,z:-13.6,
  io:{in:[[['EDA 工具与 IP 授权','EDA tools and IP licences'],'eda'],[['终端厂商的产品规格','Product specs from device makers'],'end','fb']],out:[[['GDSII 版图（流片）；晶圆厂据此制作掩膜','GDSII layout (tape-out); the fab writes masks from it'],'fab']]},
  tierS:{m:['单颗 SoC：在一块裸片上集成 CPU、GPU、NPU 与接口。','Single-die SoC: CPU, GPU, NPU and I/O on one die.'],e:['单颗裸片已达光罩极限，改为多颗芯粒拼接，如 NVIDIA Rubin 的两颗计算裸片。','Dies have hit the reticle limit, so designs join several chiplets, e.g. NVIDIA Rubin’s two compute dies.']},
  s:['定义芯片的架构与功能。设计企业仅输出版图，不自建产线。','Defines a chip’s architecture and function. Design firms deliver layouts, not factories.'],
@@ -217,7 +217,7 @@ export const STAGES=[
     {n:['传送机械手','Transfer robot'],d:['在真空中于各腔体间传送晶圆，须实现零颗粒污染。','Moves wafers between chambers in vacuum without generating particles.'],mk:['Brooks、Kawasaki、设备厂自制','Brooks, Kawasaki, in-house']},
     {n:['真空泵','Vacuum pump'],d:['将腔体抽至近真空，并排出反应副产物。','Evacuates chambers to near-vacuum and removes by-products.'],mk:['Edwards（Atlas Copco）、Ebara','Edwards (Atlas Copco), Ebara']}]}
  ]},
-{id:'fab',zone:'mid',n:['晶圆制造','Wafer fabrication'],x:-5,z:4,
+{id:'fab',zone:'mid',n:['晶圆制造','Wafer fabrication'],x:-5,z:-2.5,
  io:{in:[[['GDSII 版图','GDSII layout'],'design'],[['硅片','Wafers'],'wafer'],[['光刻胶、掩膜、特气','Resist, masks, gases'],'mat'],[['制造设备','Fab tools'],'equip']],out:[[['加工完成的晶圆（逻辑芯片及 HBM 等存储芯片）','Processed wafers (logic and memory such as HBM)'],'pkg'],[['工艺设计套件（PDK）','Process design kits (PDK)'],'eda','fb']]},
  tierS:{m:['FinFET 晶体管（含台积电 N3 系列）及大量成熟制程。','FinFET transistors (incl. TSMC’s N3 family) and many mature nodes.'],e:['GAA 纳米片晶体管（台积电 N2、Intel 18A）；背面供电：Intel 18A 的 PowerVia 已量产，台积电 A16 定于 2026 年第四季度投产，客户产品预计 2027 年面市。','GAA nanosheets (TSMC N2, Intel 18A); backside power: Intel 18A PowerVia is shipping, and TSMC’s A16 is slated to start production in Q4 2026, with customer products expected in 2027.']},
  s:['将设计版图转移至硅片，产业链中资本最密集、技术最核心的环节。','Transfers the design onto silicon: the most capital-intensive, technically central link.'],
@@ -255,7 +255,7 @@ export const STAGES=[
     {n:['源极','Source'],d:['电流流入端。','Where current enters.'],mk:['—','—']},
     {n:['漏极','Drain'],d:['电流流出端。','Where current exits.'],mk:['—','—']}]}
  ]},
-{id:'pkg',zone:'mid',n:['封装测试','Packaging & test'],x:8.6,z:4,
+{id:'pkg',zone:'mid',n:['封装测试','Packaging & test'],x:-5,z:8.6,
  io:{in:[[['加工完成的晶圆','Processed wafers'],'fab'],[['封装基板与材料','Substrates and materials'],'mat'],[['封测设备','Assembly and test tools'],'equip']],out:[[['测试合格的成品芯片','Tested, finished chips'],'end']]},
  tierS:{m:['倒装 BGA 等单芯片封装。','Single-die packages such as flip-chip BGA.'],e:['CoWoS 等 2.5D 先进封装，把 GPU 与 HBM 集成在一起；台积电 CoWoS-L 自 2024 年量产。','2.5D packaging such as CoWoS joins GPU and HBM; TSMC’s CoWoS-L has been in volume since 2024.']},
  s:['将裸片封装为经测试、可焊接至电路板的成品芯片。','Converts bare dies into tested chips ready to mount on boards.'],
@@ -290,7 +290,7 @@ export const STAGES=[
     {n:['中介层（RDL + 硅桥）','Interposer (RDL + silicon bridges)'],d:['CoWoS-L 不用整片硅中介层，而是在有机重布线层（RDL）中嵌入小块局部硅桥（LSI），只在裸片之间需要超细线路的位置用硅，因此能做出超大尺寸封装。','CoWoS-L drops the full silicon interposer: small local silicon bridges (LSI) sit inside an organic redistribution layer (RDL), using silicon only where dies need ultra-fine wiring, which allows very large packages.'],mk:['台积电','TSMC']},
     {n:['封装基板','Package substrate'],d:['承载整个模组，并连接至加速卡电路板。','Carries the module and connects it to the accelerator board.'],mk:['Ibiden、欣兴','Ibiden, Unimicron']}]}
  ]},
-{id:'end',zone:'down',n:['终端应用','End products'],x:24.2,z:4,
+{id:'end',zone:'down',n:['终端应用','End products'],x:8.4,z:-2.5,
  io:{in:[[['成品芯片','Finished chips'],'pkg'],[['屏幕、电池等其他零部件','Displays, batteries and other parts'],null]],out:[[['手机、服务器、汽车等产品','Phones, servers, cars and more'],null],[['产品规格与需求','Product specs and demand'],'design','fb']]},
  tierS:{m:['手机、PC、汽车、工业等出货量大的终端。','High-volume devices: phones, PCs, cars, industrial.'],e:['AI 数据中心：单机柜集成数十颗 GPU（如 Vera Rubin NVL72 的 72 颗），是增长最快的需求来源。','AI data centres: dozens of GPUs per rack (72 in Vera Rubin NVL72), the fastest-growing demand.']},
  s:['需求源头：芯片最终进入手机、服务器与汽车。','Source of demand: chips end up in phones, servers and cars.'],
@@ -338,13 +338,13 @@ export const FLOWS=[
  ['design','fab',['GDSII 版图','GDSII layout'],'disk',null,'i'],
  ['wafer','fab',['硅片','Wafers'],'foup'],
  ['mat','fab',['光刻胶 · 掩膜 · 特气','Resist · masks · gases'],'bottle'],
- ['mat','pkg',['封装基板 · 塑封料 · 焊料','Substrates · mold · solder'],'sub',[[-11,-.2],[0,-.4]]],
+ ['mat','pkg',['封装基板 · 塑封料 · 焊料','Substrates · mold · solder'],'sub'],
  ['equip','fab',['晶圆制造设备','Fab tools'],'crate'],
- ['equip','pkg',['切割 · 键合 · 测试设备','Dicing · bonding · test tools'],'crate',[[-8,9.6],[1.6,8.6]]],
+ ['equip','pkg',['切割 · 键合 · 测试设备','Dicing · bonding · test tools'],'crate'],
  ['fab','pkg',['加工完成的晶圆（含 HBM 等存储）','Processed wafers (incl. HBM memory)'],'foup'],
  ['pkg','end',['成品芯片','Finished chips'],'chip'],
- ['fab','eda',['工艺设计套件（PDK）','Process design kit (PDK)'],null,[[-9.5,-2.5],[-14.5,-9.5]],'fb'],
- ['end','design',['产品规格与需求','Product specs and demand'],null,[[18,-5],[4,-12.5]],'fb']
+ ['fab','eda',['工艺设计套件（PDK）','Process design kit (PDK)'],null,[[-12.6,-7.5]],'fb'],
+ ['end','design',['产品规格与需求','Product specs and demand'],null,[[2.8,-15.6]],'fb']
 ];
 
 // 来源与致谢：模型尺寸、素材与开源库
