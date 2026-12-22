@@ -62,15 +62,15 @@ foup(c){
   const shell=new THREE.Group();
   shell.add(rbox(W,Hh,Dp,.16,MAT.frost(0xd9a95a,.42),0,y0+Hh/2,0));
   shell.add(rbox(W-.1,Hh-.1,.08,.04,MAT.frost(0xd9a95a,.75),0,y0+Hh/2,Dp/2+.02));
-  [-.48,.48].forEach(x=>shell.add(rbox(.22,.06,.04,.02,MAT.plastic(0x8a9099),x,y0+Hh/2,Dp/2+.08)));
-  [[-.35,.35],[.35,.35],[-.35,1.05],[.35,1.05]].forEach(([x,y])=>{const k=cyl(.035,.035,.02,MAT.dark(0x111317),x,y0+y,Dp/2+.07,12);k.rotation.x=Math.PI/2;shell.add(k);});
+  [-.48,.48].forEach(x=>shell.add(rbox(.22,.06,.04,.02,MAT.plastic(0x8a9099),x,y0+Hh/2,Dp/2+.084)));
+  [[-.35,.35],[.35,.35],[-.35,1.05],[.35,1.05]].forEach(([x,y])=>{const k=cyl(.035,.035,.02,MAT.dark(0x111317),x,y0+y,Dp/2+.074,12);k.rotation.x=Math.PI/2;shell.add(k);});
   shell.add(rbox(.82,.07,.82,.03,MAT.plastic(0x30353d),0,y0+Hh+.12,0),box(.12,.12,.12,MAT.plastic(0x30353d),0,y0+Hh+.04,0));
   shell.add(rbox(W+.04,.08,Dp+.04,.03,MAT.plastic(0x2a2e35),0,y0-.02,0));
   [-1,1].forEach(sg=>{shell.add(rbox(.07,.16,.8,.03,MAT.plastic(0x30353d),sg*(W/2+.03),y0+Hh*.62,0));shell.add(box(.05,.05,.56,MAT.plastic(0x30353d),sg*(W/2+.09),y0+Hh*.72,0));});
   // 25 片晶圆，按 10 mm 槽距排列；直径 300 mm
   const R=150*K,wg=waferGeo(R,.006);const stack=new THREE.Group();
   for(let i=0;i<24;i++){const m=mesh(wg,MAT.si(),0,y0+.12+i*10*K,0);stack.add(m);}
-  const epi=grp(0,y0+.12+24*10*K,0,mesh(wg,MAT.si(),0,0,0),mesh(waferGeo(R-.005,.003),MAT.emis(0x2a55c8,.25,{metalness:.8,roughness:.15,transparent:true,opacity:.85}),0,.005,0));
+  const epi=grp(0,y0+.12+24*10*K,0,mesh(wg,MAT.si(),0,0,0),mesh(waferGeo(R-.005,.003),MAT.emis(0x2a55c8,.25,{metalness:.8,roughness:.15,transparent:true,opacity:.85}),0,.0062,0));
   return {parts:[{o:shell,e:[0,1.8,0]},{o:stack,e:[-1.0,.1,0]},{o:epi,e:[1.25,.35,.55]}],st:[]};
 },
 resist(c){
@@ -81,8 +81,8 @@ resist(c){
   bottle.add(cyl(.22,.22,.28,MAT.plastic(0x111315),0,1.8,0,32));
   const lab=mesh(new THREE.CylinderGeometry(.465,.465,.55,48,1,true,-1,2),MAT.tex(TEX.label('resist',[['ArF','bold 46px sans-serif',58,'#b4231e'],['PHOTORESIST','bold 24px sans-serif',94],['1 GAL · Lot 2612','16px monospace',126,'#555']],'#f6f4ee'),{metalness:0,roughness:.6}),0,.7,0);
   bottle.add(lab);bottle.position.set(-.55,0,-.25);st.push(bottle);
-  const jar=grp(.55,0,-.45,lathe([[0,0],[.25,0],[.27,.03],[.27,.45],[0,.45]],MAT.glass(0xffffff,.35)),lathe([[0,.02],[.25,.02],[.25,.3],[0,.36]],P2(0xf3eee2)),cyl(.28,.28,.1,MAT.plastic(0x2d6cdf),0,.5,0,32));
-  const vial=grp(.75,0,.45,cyl(.12,.12,.42,MAT.glass(0xffffff,.4),0,.21,0,24),cyl(.11,.11,.22,MAT.emis(0xffd166,.2,{transparent:true,opacity:.8}),0,.13,0,24),cyl(.13,.13,.1,MAT.plastic(0xc8322b),0,.47,0,24));
+  const jar=grp(.55,0,-.45,lathe([[0,0],[.25,0],[.27,.03],[.27,.45],[0,.45]],MAT.glass(0xffffff,.35)),lathe([[0,.02],[.25,.02],[.25,.3],[0,.36]],P2(0xf3eee2)),cyl(.28,.28,.1,MAT.plastic(0x2d6cdf),0,.505,0,32));
+  const vial=grp(.75,0,.45,cyl(.12,.12,.42,MAT.glass(0xffffff,.4),0,.21,0,24),cyl(.11,.11,.22,MAT.emis(0xffd166,.2,{transparent:true,opacity:.8}),0,.13,0,24),cyl(.13,.13,.1,MAT.plastic(0xc8322b),0,.475,0,24));
   const solv=grp(.2,0,.55,lathe([[0,0],[.2,0],[.22,.03],[.22,.6],[.1,.72],[.08,.82],[0,.82]],MAT.glass(0xcfe8ff,.35)),cyl(.2,.2,.42,MAT.glass(0x9fd3ff,.35),0,.22,0,24),cyl(.09,.09,.1,MAT.plastic(0xeeeeee),0,.86,0,20));
   return {parts:[{o:jar,e:[.2,.8,-.2]},{o:vial,e:[.5,.9,.3]},{o:solv,e:[-.2,.7,.6]}],st};
 },
@@ -90,9 +90,9 @@ mask(c){
   // 6025 掩膜：152 × 152 × 6.35 mm 石英；pellicle 框高约 5 mm → 1 单位 ≈ 94 mm
   const K=1.62/152,T=6.35*K,PF=5*K;
   const st=[rbox(2.1,.16,2.1,.04,MAT.plastic(0x2b3038),0,.08,0),rbox(1.9,.05,1.9,.02,MAT.plastic(0x1a1d22),0,.18,0)];
-  const q=rbox(1.62,T,1.62,.008,MAT.glass(0xd9f0ff,.5),0,.205+T/2,0);
-  const crm=plane(1.42,1.42,MAT.tex(TEX.mask(),{metalness:.8,roughness:.2}),0,.205+T+.002,0);crm.rotation.x=-H;
-  const pel=new THREE.Group();pel.position.y=.205+T+PF/2+.004;const fm=MAT.alu(0x8d969f);
+  const q=rbox(1.62,T,1.62,.008,MAT.glass(0xd9f0ff,.5),0,.209+T/2,0);
+  const crm=plane(1.42,1.42,MAT.tex(TEX.mask(),{metalness:.8,roughness:.2}),0,.209+T+.002,0);crm.rotation.x=-H;
+  const pel=new THREE.Group();pel.position.y=.209+T+PF/2+.004;const fm=MAT.alu(0x8d969f);
   [[0,.63,1.3,.04],[0,-.63,1.3,.04],[.63,0,.04,1.3],[-.63,0,.04,1.3]].forEach(([x,z,w,d])=>pel.add(box(w,PF,d,fm,x,0,z)));
   const mem=plane(1.26,1.26,MAT.glass(0xb9f0ff,.18),0,PF/2,0);mem.rotation.x=-H;pel.add(mem);
   return {parts:[{o:q,e:[0,.15,0]},{o:crm,e:[0,.9,0]},{o:pel,e:[0,1.6,0]}],st};
@@ -110,7 +110,7 @@ euv(c){
   const st=[rbox(5.5,.14,3.1,.03,MAT.dark(0x262b33),0,.07,0),rbox(4.0,.22,2.9,.04,dk,.6,.25,0)];
   // 主机：不透明白色机身，上半部是检修观察窗
   st.push(rbox(3.4,1.05,2.7,.07,wht,.6,.88,0),rbox(3.4,.3,2.7,.07,gry,.6,2.73,0));
-  st.push(box(3.36,1.15,.04,MAT.glass(0xcfe3f2,.28),.6,1.98,1.33),box(.04,1.15,2.62,MAT.glass(0xcfe3f2,.28),2.28,1.98,0),box(3.36,1.15,.04,wht,.6,1.98,-1.33));
+  st.push(box(3.36,1.13,.04,MAT.glass(0xcfe3f2,.28),.6,1.985,1.33),box(.04,1.13,2.62,MAT.glass(0xcfe3f2,.28),2.28,1.985,0),box(3.36,1.13,.04,wht,.6,1.985,-1.33));
   [-1.08,.6,2.28].forEach(x=>[-1.33,1.33].forEach(z=>st.push(box(.09,1.2,.09,wht,x,1.98,z))));
   [[.05,.92],[1.15,.92]].forEach(([x,y])=>st.push(box(.9,.6,.02,gry,x,y,1.37)));
   [-.3,1.5].forEach(x=>st.push(box(.5,.22,.02,MAT.tex(TEX.vent(),{metalness:.5}),x,.62,1.37)));
@@ -125,7 +125,7 @@ euv(c){
   // 光源模块（独立机柜）与激光束传输管
   const src=new THREE.Group();src.position.set(-1.75,0,0);
   src.add(rbox(1.3,2.0,2.3,.07,wht,0,1.25,0),box(1.26,.03,2.26,seam,0,1.7,0));
-  src.add(box(.02,.9,1.2,MAT.glass(0xcfe3f2,.3),.66,1.65,0));
+  src.add(box(.02,.9,1.2,MAT.glass(0xcfe3f2,.3),.668,1.65,0));
   const cone=mesh(new THREE.ConeGeometry(.45,.7,40,1,true),MAT.steel(0xcfd6de),.1,1.65,0);cone.rotation.z=-Math.PI/2;src.add(cone);
   src.add(sph(.08,MAT.glow(0xc79bff),.45,1.65,0,16));
   const pipe=cyl(.09,.09,1.6,MAT.steel(),-.35,2.5,0,16);pipe.rotation.x=Math.PI/2;src.add(pipe);
@@ -173,8 +173,8 @@ pwafer(c){
   return {parts:[{o:sub,e:[0,0,0]},{o:fe,e:[0,.7,0]},{o:be,e:[0,1.5,0]}],st:[chuck]};
 },
 gaa(c){
-  const st=[rbox(2.7,.3,1.5,.02,MAT.siDull(),0,.15,0),box(2.7,.06,1.5,MAT.frost(0x9aa7b8,.8),0,.33,0)];
-  const gate=grp(0,.82,0,box(.5,1.0,1.05,MAT.emis(0x6f7c8f,.05,{metalness:.9,roughness:.25}),0,0,0),box(.12,1.0,1.08,MAT.frost(0x8fd3ff,.55),-.31,0,0),box(.12,1.0,1.08,MAT.frost(0x8fd3ff,.55),.31,0,0),box(.5,.04,1.07,MAT.gold(),0,.52,0));
+  const st=[rbox(2.7,.3,1.5,.02,MAT.siDull(),0,.15,0),box(2.7,.06,1.5,MAT.frost(0x9aa7b8,.8),0,.336,0)];
+  const gate=grp(0,.82,0,box(.5,1.0,1.05,MAT.emis(0x6f7c8f,.05,{metalness:.9,roughness:.25}),0,0,0),box(.11,.99,1.08,MAT.frost(0x8fd3ff,.55),-.315,0,0),box(.11,.99,1.08,MAT.frost(0x8fd3ff,.55),.315,0,0),box(.49,.04,1.04,MAT.gold(),0,.523,0));
   const chn=new THREE.Group();for(let i=0;i<3;i++)chn.add(rbox(1.35,.08,.55,.035,MAT.emis(0xc9d6e8,.08,{metalness:.6,roughness:.25}),0,.52+i*.25,0));
   const sd=(x)=>{const m=mesh(new THREE.OctahedronGeometry(.55,0),MAT.emis(0x3f7ee8,.25,{metalness:.3,roughness:.35}),x,.8,0);m.scale.set(.6,1,.95);return m;};
   return {parts:[{o:gate,e:[0,1.5,0]},{o:chn,e:[0,.15,1.0]},{o:sd(-.95),e:[-.85,0,0]},{o:sd(.95),e:[.85,0,0]}],st};
