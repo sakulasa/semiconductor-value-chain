@@ -344,7 +344,7 @@ export const FLOWS=[
  ['fab','pkg',['加工完成的晶圆（含 HBM 等存储）','Processed wafers (incl. HBM memory)'],'foup'],
  ['pkg','end',['成品芯片','Finished chips'],'chip'],
  ['fab','eda',['工艺设计套件（PDK）','Process design kit (PDK)'],null,[[-12.6,-7.5]],'fb'],
- ['end','design',['产品规格与需求','Product specs and demand'],null,[[2.8,-15.6]],'fb']
+ ['end','design',['产品规格与需求','Product specs and demand'],null,[[6.4,-17.6],[2.8,-16.9]],'fb']
 ];
 
 // 来源与致谢：模型尺寸、素材与开源库

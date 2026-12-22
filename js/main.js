@@ -224,9 +224,8 @@ FLOWS.forEach(([a,b,txt,kind,via,type='g'])=>{
   if(info){mat.map=DASH.clone();mat.map.needsUpdate=true;mat.map.repeat.set(Math.round(len/.55),1);mat.alphaMap=mat.map;}
   const tube=new THREE.Mesh(new THREE.TubeGeometry(cv,160,info?.03:.04,8),mat);scene.add(tube);
   const amat=new THREE.MeshBasicMaterial({color:info?0xdfe8f5:A.col,transparent:true,opacity:1});
-  const ar=new THREE.Mesh(info?new THREE.ConeGeometry(.22,.55,16):new THREE.ConeGeometry(.15,.38,16),amat);ar.position.copy(cv.getPointAt(1));ar.quaternion.setFromUnitVectors(V3(0,1,0),cv.getTangentAt(1));scene.add(ar);
-  const items=[];if(info)for(let i=0;i<3;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.09,12,8),amat);scene.add(m);items.push(m);}
-  if(!info)for(let i=0;i<3;i++){const m=cargo(kind,A.col);scene.add(m);items.push(m);}
+  const ar=new THREE.Mesh(new THREE.ConeGeometry(.15,.38,16),amat);ar.position.copy(cv.getPointAt(1));ar.quaternion.setFromUnitVectors(V3(0,1,0),cv.getTangentAt(1));scene.add(ar);
+  const items=[];if(!info)for(let i=0;i<3;i++){const m=cargo(kind,A.col);scene.add(m);items.push(m);}
   const el=document.createElement('div');el.className='fl';bind(el,()=>tr(txt));const lo=new CSS2DObject(el);lo.position.copy(cv.getPointAt(via?.8:.5)).add(V3(0,.55,0));scene.add(lo);
   if(info)el.classList.add('info');
   MAPLBL.push({el,kind:'flow',a,b,type});
