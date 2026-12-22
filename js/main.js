@@ -35,9 +35,9 @@ $('app').appendChild(renderer.domElement);
 const lrMap=new CSS2DRenderer({element:$('lblMap')});lrMap.setSize(innerWidth,innerHeight);
 const lrProc=new CSS2DRenderer({element:$('lblProc')});lrProc.setSize(innerWidth,innerHeight);
 
-const BG=0x1a1638; // 深靛紫：地平线与雾的颜色
+const BG=0x110e20; // 深靛紫：地平线与雾的颜色
 // 天空：上方偏紫、向地平线过渡到靛蓝
-const SKY=(()=>{const c=document.createElement('canvas');c.width=2;c.height=512;const x=c.getContext('2d');const g=x.createLinearGradient(0,0,0,512);g.addColorStop(0,'#2e2160');g.addColorStop(.5,'#211a48');g.addColorStop(.72,'#1a1638');g.addColorStop(1,'#1a1638');x.fillStyle=g;x.fillRect(0,0,2,512);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;})();
+const SKY=(()=>{const c=document.createElement('canvas');c.width=2;c.height=512;const x=c.getContext('2d');const g=x.createLinearGradient(0,0,0,512);g.addColorStop(0,'#1d1638');g.addColorStop(.5,'#161230');g.addColorStop(.72,'#110e20');g.addColorStop(1,'#110e20');x.fillStyle=g;x.fillRect(0,0,2,512);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;})();
 const scene=new THREE.Scene();
 scene.background=SKY;scene.fog=new THREE.Fog(BG,80,170);
 const pm=new THREE.PMREMGenerator(renderer);
@@ -69,9 +69,9 @@ const fill=new THREE.DirectionalLight(0xffffff,.35);fill.position.set(-10,12,30)
 
 
 /* ================= 地面与分区 ================= */
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(400,400),new THREE.MeshStandardMaterial({color:0x1d1940,metalness:.3,roughness:.85}));
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(400,400),new THREE.MeshStandardMaterial({color:0x14112a,metalness:.3,roughness:.85}));
 ground.rotation.x=-Math.PI/2;ground.position.y=-.08;ground.receiveShadow=true;scene.add(ground);
-const grid=new THREE.GridHelper(160,80,0x4a3f86,0x2c2658);grid.position.y=-.04;scene.add(grid);
+const grid=new THREE.GridHelper(160,80,0x342c5c,0x201b3e);grid.position.y=-.04;scene.add(grid);
 const BANDS={up:[-27.8,-14.2],mid:[-11.4,14.6],down:[17,31.6]};
 const MAPLBL=[];// {el,kind,...}
 for(const [k,[a,b]] of Object.entries(BANDS)){
@@ -416,12 +416,12 @@ function doHover(){
 }
 
 /* ================= 制造流程播放器 ================= */
-const pscene=new THREE.Scene();pscene.background=SKY;pscene.fog=new THREE.Fog(0x1a1638,22,48);pscene.environment=ENV;pscene.environmentIntensity=.8;
+const pscene=new THREE.Scene();pscene.background=SKY;pscene.fog=new THREE.Fog(0x110e20,22,48);pscene.environment=ENV;pscene.environmentIntensity=.8;
 pscene.add(new THREE.HemisphereLight(0xcfe2ff,0x1a2230,.6));
 const psun=new THREE.DirectionalLight(0xfff6ea,2);psun.position.set(6,12,8);psun.castShadow=true;psun.shadow.mapSize.set(2048,2048);Object.assign(psun.shadow.camera,{left:-12,right:12,top:12,bottom:-12});psun.shadow.bias=-.0005;psun.shadow.normalBias=.03;pscene.add(psun);
 const pfill=new THREE.DirectionalLight(0x9fc4ff,.5);pfill.position.set(-8,6,-6);pscene.add(pfill);
-const pfloor=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshStandardMaterial({color:0x221d46,roughness:.85,metalness:.2}));pfloor.rotation.x=-Math.PI/2;pfloor.receiveShadow=true;pscene.add(pfloor);
-const pgrid=new THREE.GridHelper(80,80,0x433a7c,0x2c2658);pscene.add(pgrid);
+const pfloor=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshStandardMaterial({color:0x17132e,roughness:.85,metalness:.2}));pfloor.rotation.x=-Math.PI/2;pfloor.receiveShadow=true;pscene.add(pfloor);
+const pgrid=new THREE.GridHelper(80,80,0x302957,0x201b3e);pscene.add(pgrid);
 const STEP_T=7;
 // 流程镜头：统一拉远一些，给左侧步骤栏留出空间
 function procCam(c){const t=V3(...c[1]),p=V3(...c[0]);const k=innerWidth>820?1.3:1.45;return {p:t.clone().add(p.sub(t).multiplyScalar(k)),t};}
