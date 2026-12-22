@@ -115,7 +115,7 @@ STAGES.forEach(s=>{
     const bb0=new THREE.Box3().setFromObject(g);const sz=bb0.getSize(V3()),c0=bb0.getCenter(V3());
     const maxE=res.parts.reduce((m,p)=>Math.max(m,Math.abs(p.e[1])),0);
     const px=new THREE.Mesh(new THREE.BoxGeometry(Math.min(sz.x+.3,w),sz.y+maxE*.7+.2,Math.min(sz.z+.3,TD-.2)),proxyMat);
-    px.position.copy(g.worldToLocal(c0.clone())).add(V3(0,maxE*.35,0));px.userData.it=it;it.size=V3(sz.x,sz.y+maxE*.4,sz.z+res.parts.reduce((m,p)=>Math.max(m,Math.abs(p.e[2])),0)*.5);g.add(px);PROXY.push(px);
+    px.position.copy(g.worldToLocal(c0.clone())).add(V3(0,maxE*.35,0));px.userData.it=it;it.size=V3(sz.x,sz.y+maxE*.9,sz.z+res.parts.reduce((m,p)=>Math.max(m,Math.abs(p.e[2])),0)*.5);g.add(px);PROXY.push(px);
     res.parts.forEach((p,pi)=>{
       const bb=new THREE.Box3().setFromObject(p.o);
       const tp=V3(pi%2?bb.min.x:bb.max.x,bb.max.y+.12,(bb.min.z+bb.max.z)/2);
@@ -224,8 +224,9 @@ FLOWS.forEach(([a,b,txt,kind,via,type='g'])=>{
   if(info){mat.map=DASH.clone();mat.map.needsUpdate=true;mat.map.repeat.set(Math.round(len/.55),1);mat.alphaMap=mat.map;}
   const tube=new THREE.Mesh(new THREE.TubeGeometry(cv,160,info?.03:.04,8),mat);scene.add(tube);
   const amat=new THREE.MeshBasicMaterial({color:info?0xdfe8f5:A.col,transparent:true,opacity:1});
-  const ar=new THREE.Mesh(new THREE.ConeGeometry(.15,.38,16),amat);ar.position.copy(cv.getPointAt(1));ar.quaternion.setFromUnitVectors(V3(0,1,0),cv.getTangentAt(1));scene.add(ar);
-  const items=[];if(!info)for(let i=0;i<3;i++){const m=cargo(kind,A.col);scene.add(m);items.push(m);}
+  const ar=new THREE.Mesh(info?new THREE.ConeGeometry(.22,.55,16):new THREE.ConeGeometry(.15,.38,16),amat);ar.position.copy(cv.getPointAt(1));ar.quaternion.setFromUnitVectors(V3(0,1,0),cv.getTangentAt(1));scene.add(ar);
+  const items=[];if(info)for(let i=0;i<3;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.09,12,8),amat);scene.add(m);items.push(m);}
+  if(!info)for(let i=0;i<3;i++){const m=cargo(kind,A.col);scene.add(m);items.push(m);}
   const el=document.createElement('div');el.className='fl';bind(el,()=>tr(txt));const lo=new CSS2DObject(el);lo.position.copy(cv.getPointAt(via?.8:.5)).add(V3(0,.55,0));scene.add(lo);
   if(info)el.classList.add('info');
   MAPLBL.push({el,kind:'flow',a,b,type});
@@ -243,7 +244,7 @@ FLOWS.forEach(([a,b,txt,kind,via,type='g'])=>{
 // 悬停某环节时：其输入、输出流向高亮，其余淡出
 function flowFocus(){const h=lvl===0?(hovStage?hovStage.id:null):(curStage?curStage.id:null);
   for(const f of FL){const on=!h||f.a===h||f.b===h;
-    if(f.type==='fb'){const v=!!h&&on;f.tube.visible=f.ar.visible=v;f.mat.opacity=.7;continue;}
+    if(f.type==='fb'){const v=!!h&&on;f.tube.visible=f.ar.visible=v;f.items.forEach(m=>m.visible=v);f.mat.opacity=.7;continue;}
     const t=h?(on?.85:.06):(f.type==='i'?.45:.3);
     f.mat.opacity=t;f.amat.opacity=h&&!on?.12:1;f.items.forEach(m=>m.visible=on);}}
 
@@ -451,6 +452,11 @@ cv.addEventListener('wheel',e=>{
   if(e.deltaY<0){if(lvl<2&&h.it)goItem(h.it);else if(lvl===0&&h.st)goStage(h.st);}
   else goUp();
 },{passive:false});
+// 触控板双指捏合在浏览器里是 ctrl+滚轮：无论指针在场景、标签还是面板上，都拦截浏览器的整页缩放
+let pinchAt=0;
+addEventListener('wheel',e=>{if(!e.ctrlKey||e.target===cv)return;e.preventDefault();
+  const now=performance.now();if(PL.on||now-pinchAt<750||e.deltaY<4)return;pinchAt=now;wheelAt=now;goUp();},{passive:false});
+['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 function doHover(){
   const h=pick(),e=lastEv;
   if(lvl===2){
